@@ -1,0 +1,99 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users/{userId}/tasks/{taskId}
+    // Document ID: client-generated UUID string
+    // Fields:
+    //   - id: string (required) - same as document ID
+    //   - title: string (required, 1-200 chars)
+    //   - description: string (required, 0-4000 chars)
+    //   - priority: string (required) - low | medium | high
+    //   - dueDate: timestamp (required)
+    //   - isCompleted: bool (required)
+    //   - createdAt: timestamp (required, immutable after create)
+    //   - lastModifiedAt: timestamp (required)
+    //
+    // Access: signed-in user may only read/write their own tasks.
+    // Queries: full collection list under users/{uid}/tasks (no extra filters).
+    //
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function validStringLength(field, minLen, maxLen) {
+      return request.resource.data[field] is string
+        && request.resource.data[field].size() >= minLen
+        && request.resource.data[field].size() <= maxLen;
+    }
+
+    function isValidTask(data) {
+      return hasOnlyAllowedFields([
+          'id',
+          'title',
+          'description',
+          'priority',
+          'dueDate',
+          'isCompleted',
+          'createdAt',
+          'lastModifiedAt'
+        ])
+        && hasRequiredFields([
+          'id',
+          'title',
+          'description',
+          'priority',
+          'dueDate',
+          'isCompleted',
+          'createdAt',
+          'lastModifiedAt'
+        ])
+        && validStringLength('id', 1, 128)
+        && validStringLength('title', 1, 200)
+        && validStringLength('description', 0, 4000)
+        && data.priority in ['low', 'medium', 'high']
+        && data.dueDate is timestamp
+        && data.isCompleted is bool
+        && data.createdAt is timestamp
+        && data.lastModifiedAt is timestamp;
+    }
+
+    match /users/{userId}/tasks/{taskId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidTask(request.resource.data);
+      allow update: if isOwner(userId)
+        && isValidTask(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.id == resource.data.id
+        && (
+          resource.data.isCompleted == false
+          || (
+            request.resource.data.title == resource.data.title
+            && request.resource.data.description == resource.data.description
+            && request.resource.data.priority == resource.data.priority
+            && request.resource.data.dueDate == resource.data.dueDate
+          )
+        );
+      allow delete: if isOwner(userId);
+    }
+  }
+}
