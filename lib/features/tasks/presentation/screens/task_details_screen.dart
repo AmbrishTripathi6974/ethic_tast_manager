@@ -40,7 +40,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
         .firstOrNull;
   }
 
-  void _openEdit() => context.go('/tasks/${widget.taskId}/edit');
+  void _openEdit() => context.push('/tasks/${widget.taskId}/edit');
 
   @override
   Widget build(BuildContext context) {
@@ -109,7 +109,11 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
                       TaskEvent.deleteRequested(taskId: widget.taskId),
                     );
                     FocusManager.instance.primaryFocus?.unfocus();
-                    context.go('/tasks');
+                    if (context.canPop()) {
+                      context.pop();
+                    } else {
+                      context.go('/tasks');
+                    }
                   },
                   icon: const Icon(Icons.delete_outline),
                 ),

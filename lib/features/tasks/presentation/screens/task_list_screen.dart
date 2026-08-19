@@ -167,7 +167,7 @@ class _TaskListScreenState extends State<TaskListScreen> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
           _dismissKeyboard();
-          context.go('/tasks/new');
+          context.push('/tasks/new');
         },
         tooltip: 'Add task',
         icon: const Icon(Icons.add_rounded),
@@ -374,14 +374,14 @@ class _TaskListScreenState extends State<TaskListScreen> {
               item: row.item!,
               onOpen: () {
                 _dismissKeyboard();
-                context.go('/tasks/${row.item!.task.id}');
+                context.push('/tasks/${row.item!.task.id}');
               },
               onToggle: () => context.read<TaskBloc>().add(
                 TaskEvent.toggleRequested(taskId: row.item!.task.id),
               ),
               onEdit: () {
                 _dismissKeyboard();
-                context.go('/tasks/${row.item!.task.id}/edit');
+                context.push('/tasks/${row.item!.task.id}/edit');
               },
               onDelete: () async {
                 final confirmed = await confirmDeleteDialog(

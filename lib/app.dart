@@ -21,9 +21,11 @@ class TaskManagerApp extends StatelessWidget {
           return MaterialApp.router(
             debugShowCheckedModeBanner: false,
             title: 'Task Manager',
-            theme: AppTheme.light(),
-            darkTheme: AppTheme.dark(),
+            theme: AppTheme.lightTheme,
+            darkTheme: AppTheme.darkTheme,
             themeMode: themeMode,
+            themeAnimationDuration: const Duration(milliseconds: 150),
+            themeAnimationCurve: Curves.easeOutCubic,
             routerConfig: sl<GoRouter>(),
           );
         },

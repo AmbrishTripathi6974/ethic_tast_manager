@@ -128,7 +128,11 @@ class _AddEditTaskScreenState extends State<AddEditTaskScreen> {
       );
     }
     _dismissKeyboard();
-    context.go('/tasks');
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go('/tasks');
+    }
   }
 
   @override
